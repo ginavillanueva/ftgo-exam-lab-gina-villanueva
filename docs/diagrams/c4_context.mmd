@@ -1,0 +1,42 @@
+C4Context
+title FTGO – C4 Context Diagram (Nivel 1)
+
+Person(consumer, "Consumidor", "Usuario móvil/web que busca restaurantes, realiza pedidos, paga y consulta tracking")
+Person(restaurant, "Restaurante", "Negocio asociado que administra menú, disponibilidad y tickets de cocina")
+Person(courier, "Courier", "Repartidor independiente que recibe asignaciones, acepta/rechaza entregas y actualiza estados")
+Person(backoffice, "Empleado FTGO / Back office", "Equipo interno de soporte, finanzas y operaciones que monitorea pedidos, pagos e incidentes")
+Person(architecture_team, "Equipo de arquitectura FTGO", "Responsable de documentar y gobernar la migración incremental hacia microservicios")
+
+System_Boundary(ftgo_boundary, "Ecosistema FTGO en transición") {
+    System(ftgo_platform, "FTGO Platform", "Marketplace de delivery de comida. Sistema objetivo en migración incremental hacia microservicios")
+    System(legacy_monolith, "FTGO Legacy Monolith", "Aplicación monolítica Java/WAR que conserva capacidades no migradas durante Strangler Fig")
+}
+
+System_Ext(stripe, "Stripe", "Pasarela de pagos externa. FTGO delega procesamiento sensible de tarjeta y cumplimiento PCI-DSS")
+System_Ext(google_maps, "Google Maps", "Servicio externo de mapas, geocoding, rutas y soporte para tracking de entregas")
+System_Ext(sendgrid, "SendGrid", "Servicio externo de email transaccional para confirmaciones, recibos y alertas")
+System_Ext(twilio, "Twilio", "Servicio externo de SMS/push para alertas operativas y notificaciones al usuario")
+System_Ext(observability_stack, "Observability Stack", "Herramientas de logs, métricas y distributed tracing para trazabilidad end-to-end")
+
+Rel(consumer, ftgo_platform, "Consulta restaurantes/menús, crea pedidos, paga y revisa estado/tracking", "HTTPS/JSON, Mobile/Web")
+Rel(restaurant, ftgo_platform, "Administra disponibilidad, menú y acepta/rechaza tickets de cocina", "HTTPS/JSON, Web Dashboard")
+Rel(courier, ftgo_platform, "Marca disponibilidad, recibe asignaciones y actualiza estados de entrega", "HTTPS/JSON, Mobile App")
+Rel(backoffice, ftgo_platform, "Consulta pedidos, pagos, entregas, reportes e incidentes operativos", "HTTPS/JSON, Backoffice Web")
+Rel(architecture_team, ftgo_platform, "Define lineamientos, observa métricas y gobierna migración por capacidades", "Documentación, ADRs, C4, CI/CD governance")
+
+Rel(ftgo_platform, stripe, "Autoriza cobros, registra referencias de pago y evita almacenar datos sensibles", "HTTPS/API Stripe")
+Rel(ftgo_platform, google_maps, "Obtiene rutas, geocoding y apoyo para ETA/tracking de delivery", "HTTPS/API Google Maps")
+Rel(ftgo_platform, sendgrid, "Envía emails transaccionales: confirmación, recibos y alertas", "HTTPS/API SendGrid")
+Rel(ftgo_platform, twilio, "Envía SMS/push de estado de pedido, asignaciones y alertas", "HTTPS/API Twilio")
+Rel(ftgo_platform, observability_stack, "Publica logs, métricas, traces y correlation IDs", "OpenTelemetry/HTTPS")
+
+Rel(ftgo_platform, legacy_monolith, "Deriva o consulta capacidades aún no migradas durante transición", "HTTPS/API + adaptadores/eventos")
+Rel(legacy_monolith, ftgo_platform, "Sincroniza cambios necesarios para convivencia legacy-nuevo sistema", "HTTPS/API + eventos/adaptadores")
+
+UpdateRelStyle(consumer, ftgo_platform, $offsetY="-15")
+UpdateRelStyle(restaurant, ftgo_platform, $offsetY="-10")
+UpdateRelStyle(courier, ftgo_platform, $offsetY="10")
+UpdateRelStyle(backoffice, ftgo_platform, $offsetY="15")
+UpdateRelStyle(architecture_team, ftgo_platform, $offsetY="20")
+UpdateRelStyle(ftgo_platform, legacy_monolith, $offsetY="-15")
+UpdateRelStyle(legacy_monolith, ftgo_platform, $offsetY="15")
